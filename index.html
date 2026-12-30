@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Cake Calculator — калькулятор тортов</title>
+<meta name="claude:search" content="Калькулятор тортов для кондитера: пересчёт ингредиентов по весу, цены в сумах, себестоимость, прибыль и список покупок. Cake cost calculator.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--bg:#fffaf3;--card:#fff;--ink:#3f261d;--mute:#85695c;--pink:#f6d5da;--line:#eadbce;--btn:#5b3325;--on:#fff;color-scheme:light;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#201512;--card:#2c1e19;--ink:#f8e9df;--mute:#c2a596;--pink:#59343c;--line:#49342b;--btn:#f0bfc6;--on:#2b1712;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#201512;--card:#2c1e19;--ink:#f8e9df;--mute:#c2a596;--pink:#59343c;--line:#49342b;--btn:#f0bfc6;--on:#2b1712;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+nav{display:flex;flex-wrap:wrap;gap:4px;padding:10px;border-bottom:1px solid var(--line)}nav a{padding:9px 12px;border-radius:20px;color:inherit;text-decoration:none}nav a.on{background:var(--pink)}
+main{max-width:860px;margin:auto;padding:14px}h1{font:700 1.7rem Georgia,serif}h3{margin:22px 0 6px}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;max-width:100%}
+input,select,textarea{width:100%}button{cursor:pointer}.p{background:var(--btn);color:var(--on);border:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0}.row>label{flex:1 1 140px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}.ph{font-size:3rem;background:var(--pink);border-radius:12px;text-align:center}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:.92rem}td,th{text-align:left;padding:8px 5px;border-bottom:1px solid var(--line)}small{color:var(--mute)}
+.big{font:700 1.5rem Georgia,serif}
+@media print{nav,.np{display:none}}
+</style><link href="https://fonts.googleapis.com/css2?family=Prata&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{font-family:Nunito,system-ui,sans-serif}h1,.big{font-family:Prata,Georgia,serif;font-weight:400}h1{font-size:1.9rem;margin:12px 0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);justify-content:center}nav a{font-weight:700;font-size:.9rem}nav i{font-style:normal;margin-right:5px}
+button,input,select{min-height:46px;border-radius:14px}button{font-weight:700}button:active{transform:scale(.96)}:focus-visible{outline:3px solid #d9798b;outline-offset:2px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}.c{border-radius:24px}
+.ph{--a:#f3d9a4;--b:#fff4dc;height:110px;display:grid;place-items:center;overflow:hidden;margin-bottom:10px;background:repeating-linear-gradient(var(--a) 0 17px,var(--b) 17px 27px)}
+.c:nth-child(3n+2) .ph{--a:#6b3b2a;--b:#e9b9a0}.c:nth-child(3n) .ph{--a:#b9424f;--b:#fff1ec}
+.c>b{font:1.2rem Prata,Georgia,serif}.c .row .p{flex:1 0 100%}.c .row button:not(.p){flex:1;font-size:.82rem;padding:6px}
+div.row.c>button{flex:0}
+table{border-radius:16px;overflow:hidden}th{background:var(--pink)}td,th{padding:11px 8px}
+#res .big{background:var(--pink);padding:16px;border-radius:20px}
+.chips button{flex:1}.weigh tr{cursor:pointer}.weigh tr.done td{opacity:.4;text-decoration:line-through}
+[role=alert]{position:fixed;left:12px;right:12px;bottom:16px;max-width:500px;margin:auto;z-index:9;background:var(--btn);color:var(--on)}
+@media(max-width:700px){nav{position:fixed;top:auto;bottom:0;left:0;right:0;flex-wrap:nowrap;gap:0;padding:6px 2px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}nav a{flex:1;min-width:0;text-align:center;padding:5px 0;font-size:.64rem;border-radius:12px}nav i{display:block;margin:0;font-size:1.3rem}main{padding-bottom:95px}[role=alert]{bottom:85px}}
+input.am{width:5.5em;padding:8px;font-weight:700;border:2px solid #d9798b}
+@keyframes up{from{opacity:0;transform:translateY(24px) scale(.96)}}@keyframes pop{0%{opacity:0;transform:scale(.7)}70%{transform:scale(1.05)}}@keyframes layers{from{background-position:0 -108px}}@keyframes wob{30%{transform:rotate(-10deg) scale(1.2)}70%{transform:rotate(8deg)}}
+.go>*,.go .grid>*{animation:up .5s backwards}.go .grid>:nth-child(2){animation-delay:.07s}.go .grid>:nth-child(3){animation-delay:.14s}.go .grid>:nth-child(4){animation-delay:.21s}.go .grid>:nth-child(n+5){animation-delay:.28s}.go .ph{animation:layers .9s ease-out}
+.c,.ph,button{transition:transform .25s,box-shadow .25s}td{transition:opacity .3s}@media(hover:hover){.grid>.c:hover{transform:translateY(-6px);box-shadow:0 14px 28px #5b332530}button:hover{transform:translateY(-2px)}}
+nav a.on i{display:inline-block;animation:wob .6s}[role=alert]{animation:pop .4s}#res .big{animation:pop .45s}
+@keyframes glow{50%{box-shadow:0 0 28px #ff7fa0aa,0 0 8px #ffc46b}}@keyframes shine{0%,60%{transform:translateX(-130%) skewX(-20deg)}90%,100%{transform:translateX(130%) skewX(-20deg)}}@keyframes flow{50%{background-position:100% 0}}
+h1{text-shadow:0 0 22px #ff8fab80}
+button.p{box-shadow:0 0 14px #ff7fa080;animation:glow 2.6s ease-in-out infinite}
+#res .big{background:linear-gradient(110deg,var(--pink),#ffc46b55,var(--pink));background-size:250% 100%;animation:pop .45s,flow 4s ease infinite,glow 3s ease-in-out infinite}
+.ph{position:relative}.ph::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 30%,#fff9 50%,transparent 70%);transform:translateX(-130%);animation:shine 4.5s ease-in-out infinite}
+.c:hover,.c:focus-within{border-color:#ff8fab;box-shadow:0 0 24px #ff7fa066}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px #ff8fab55,0 0 18px #ff8fab88}
+nav a.on{box-shadow:0 0 16px #ff8fabaa}button:active{box-shadow:0 0 0 8px #ff8fab55,0 0 30px #ff8fab}
+@media(prefers-reduced-motion:reduce){*,.ph::after{animation:none!important;transition:none!important}}
+@media print{[role=alert]{display:none}}
+</style></head><body><nav id="nav"></nav><main id="app" class="go"></main>
+<script>
+const KEY='cakecalc1';
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>Math.round(n).toLocaleString('ru-RU')+' сум',num=n=>(+n.toFixed(2)).toLocaleString('ru-RU'),uid=()=>Date.now().toString(36)+(S.seq++);
+const PR='Мука:кг:12000,Сахар:кг:15000,Мёд:кг:70000,Масло сливочное:кг:120000,Яйца:шт:2000,Сметана:кг:40000,Сода:кг:12000,Молоко:л:14000,Сливки:л:75000,Творожный сыр:кг:110000,Какао:кг:110000,Шоколад:кг:130000,Арахис:кг:45000,Сгущёнка:кг:38000,Маскарпоне:кг:150000,Савоярди:кг:100000,Кофе (напиток):л:20000,Печенье:кг:45000,Фрукты:кг:40000,Растительное масло:л:22000';
+const RC=[
+['Наполеон','🥐','Слоёные',0,'1:500,4:250,5:2,8:700,2:200','Замесить тесто, охладить, выпечь тонкие коржи. Сварить заварной крем, собрать и настоять ночь.'],
+['Медовик','🍯','Классика',0,'1:500,2:300,3:150,4:200,5:4,6:500,7:10','Растопить мёд с маслом и сахаром, добавить соду, яйца и муку. Выпечь коржи, промазать сметаной.'],
+['Красный бархат','❤️','Бисквитные',0,'1:280,2:250,5:3,20:150,11:10,10:400,9:200,7:6','Замесить тесто (добавить пищевой краситель), выпечь коржи, покрыть сырным кремом.'],
+['Сникерс','🥜','Шоколадные',0,'1:200,2:180,5:4,11:40,13:150,14:300,4:150,12:100','Выпечь шоколадный бисквит, прослоить карамелью с арахисом, залить шоколадом.'],
+['Прага','🍫','Шоколадные',0,'1:150,2:150,5:6,11:45,4:250,14:200,12:100','Выпечь бисквит, промазать шоколадным кремом, покрыть глазурью.'],
+['Молочная девочка','🥛','Классика',0,'14:400,1:180,5:2,9:400,2:60,7:6','Смешать сгущёнку, яйца, муку и соду. Выпечь тонкие коржи, прослоить сливками.'],
+['Тирамису','☕','Без выпечки',0,'15:500,5:4,2:100,16:250,17:250,11:10','Взбить крем, обмакнуть савоярди в кофе, выложить слоями, охладить. Используйте пастеризованные яйца.'],
+['Чизкейк','🍰','Чизкейки',0,'10:600,2:180,5:3,9:150,18:200,4:80','Сделать основу из печенья и масла, залить начинкой, выпекать при 160 °C, охладить.'],
+['Бисквитный торт','🎂','Бисквитные',0,'1:180,2:240,5:6,9:400','Взбить яйца с сахаром, вмешать муку, выпечь, прослоить кремом.'],
+['Шоколадный торт','🟤','Шоколадные',0,'1:250,2:250,11:60,5:3,8:250,20:100,7:8,12:200,9:200','Смешать тесто, выпечь коржи, покрыть ганашем.'],
+['Фруктовый торт','🍓','Фруктовые',0,'1:150,2:180,5:5,9:350,19:400','Выпечь бисквит, прослоить сливками и фруктами.'],
+['Индивидуальный рецепт','✨','Свои',0,'1:100','Замените на свой состав и инструкцию.']];
+function seed(){return{seq:1,products:PR.split(',').map((s,i)=>{let[n,u,p]=s.split(':');return{id:'p'+(i+1),n,u,p:+p,log:[]}}),
+cakes:RC.map((r,i)=>({id:'c'+i,n:r[0],e:r[1],cat:r[2],d:'Пример',w:1,img:'',fav:false,steps:r[5],extra:{},markup:50,items:r[4].split(',').map(x=>{let[p,q]=x.split(':');return['p'+p,+q]})})),history:[],shop:{}}}
+let S,cur={id:'c1',w:3},q='',cat='',edit=null,note='',armed='';
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=S||seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){note='Браузер не сохраняет данные. Сделайте резервную копию на «Главной».'}};
+const P=id=>S.products.find(p=>p.id==id),C=id=>S.cakes.find(c=>c.id==id);
+const unit=p=>({кг:'г',л:'мл',шт:'шт'})[p.u],cost=(p,a)=>p.u=='шт'?a*p.p:a*p.p/1000;
+const EX=['Электроэнергия','Газ','Упаковка','Декор','Работа кондитера','Доставка','Прочие расходы'];
+function calc(c,w){const k=w/c.w,rows=c.items.map(([id,a])=>({p:P(id),base:a,a:a*k,s:cost(P(id),a*k)}));
+const ing=rows.reduce((s,r)=>s+r.s,0),ext=EX.reduce((s,n)=>s+(c.extra[n]||0),0),total=ing+ext,price=total*(1+c.markup/100);
+return{rows,k,ing,total,kg:total/w,price,profit:price-total,rent:price?(price-total)/price*100:0}}
+const table=(h,r)=>`<table><tr>${h.map(x=>`<th>${x}`).join('')}${r.map(a=>'<tr>'+a.map(x=>`<td>${x}`).join('')).join('')}</table>`;
+const btn=(a,t,id='',cl='')=>`<button class="${cl}" data-a="${a}" data-id="${id}">${armed==a+id?'Точно удалить?':t}</button>`;
+const field=(t,v,at,type='number')=>`<label><small>${t}</small><input type="${type}" ${type=='number'?'min="0" step="any" inputmode="decimal"':''} value="${esc(v)}" ${at}></label>`;
+const pick=()=>`<label><small>Торт</small><select id="sel">${S.cakes.map(c=>`<option value="${c.id}" ${c.id==cur.id?'selected':''}>${esc(c.n)}</option>`).join('')}</select></label>`;
+function result(){const c=C(cur.id);if(!(cur.w>0))return'<p>Введите вес больше нуля.</p>';const r=calc(c,cur.w);
+if(page()=='cost')return table(['Показатель','Значение'],[['Ингредиенты',money(r.ing)],['Себестоимость',money(r.total)],['Себестоимость 1 кг',money(r.kg)],['Цена продажи',`<b>${money(r.price)}</b>`],['Чистая прибыль',money(r.profit)],['Рентабельность продаж',num(r.rent)+' %']]);
+return`<p><small>Коэффициент: ${num(r.k)}</small></p>`+table(['Продукт',`На ${num(c.w)} кг`,`На ${num(cur.w)} кг`,'Стоимость'],r.rows.map((x,i)=>[`${btn('rmC','✕',i,'np')} ${esc(x.p.n)}<br><small>${money(x.p.p)}/${x.p.u}</small>`,num(x.base)+' '+unit(x.p),`<input class="am" type="number" inputmode="decimal" min="0" step="any" data-am="${i}" value="${+x.a.toFixed(2)}" aria-label="${esc(x.p.n)}"> ${unit(x.p)}`,money(x.s)]))+`<p class="big">Ингредиенты: ${money(r.ing)}</p><p>С расходами: ${money(r.total)}. Цена продажи: ${money(r.price)}</p>`}
+function shop(){const t={};for(const[id,w]of Object.entries(S.shop)){const c=C(id);if(c&&w>0)calc(c,w).rows.forEach(r=>t[r.p.id]=(t[r.p.id]||0)+r.a)}
+return Object.entries(t).map(([id,a])=>{const p=P(id);if(p.u=='шт')a=Math.ceil(a-1e-9);return[p.n,+a.toFixed(2),unit(p),Math.round(cost(p,a))]})}
+const V={
+home(){const n={};S.history.forEach(h=>n[h.n]=(n[h.n]||0)+1);
+return`<h1>Что печём сегодня?</h1><a href="#calc"><button class="p">Новый расчёт</button></a><p>Рецептов: <b>${S.cakes.length}</b>. Продуктов: <b>${S.products.length}</b>.</p><p>Сумма последних 10 расчётов: <b>${money(S.history.slice(0,10).reduce((s,h)=>s+h.t,0))}</b></p><h3>Популярные торты</h3><p>${Object.entries(n).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>esc(x[0])+': '+x[1]).join('<br>')||'Сохраните первый расчёт.'}</p><h3>Последние расчёты</h3>${table(['Дата','Торт','Кг','Себестоимость'],S.history.slice(0,10).map(h=>[h.date,esc(h.n),num(h.w),money(h.t)]))}<details><summary>Резервная копия</summary>${V.set().replace('<h1>Настройки</h1>','')}</details>`},
+cakes(){if(edit)return form();const list=S.cakes.filter(c=>c.n.toLowerCase().includes(q.toLowerCase())&&(!cat||(cat=='★'?c.fav:c.cat==cat))).map(c=>`<div class="c"><div class="ph">${c.img?`<img src="${esc(c.img)}" alt="" style="width:100%;height:110px;object-fit:cover">`:esc(c.e)}</div><b>${esc(c.n)}</b><br><small>${esc(c.cat)}. ${esc(c.d)}</small><div class="row">${btn('open','Рассчитать',c.id,'p')}${btn('fav',c.fav?'★':'☆',c.id)}${btn('edit','Изменить',c.id)}${btn('copy','Копия',c.id)}${btn('del','Удалить',c.id)}</div></div>`).join('');
+return`<h1>Мои торты</h1><div class="row">${field('Поиск по названию',q,'id="q"','search')}<label><small>Категория</small><select id="cat">${['','★',...new Set(S.cakes.map(c=>c.cat))].map(x=>`<option value="${esc(x)}" ${x==cat?'selected':''}>${esc(x||'Все')}${x=='★'?' Избранные':''}</option>`).join('')}</select></label>${btn('new','Добавить рецепт','','p')}</div><div class="grid">${list||'Ничего не найдено.'}</div>`},
+calc(){const c=C(cur.id);return`<h1>Калькулятор</h1><div class="row">${pick()}${field('Нужный вес, кг',cur.w,'id="w"')}</div><div class="row chips np">${btn('step','−0,5',-0.5)}${[1,2,3,5].map(x=>btn('kg',x+' кг',x,cur.w==x?'p':'')).join('')}${btn('step','+0,5',0.5)}</div><p><small>Чтобы изменить количество, нажмите на число и впишите новое: рецепт сохранится. Отвесили продукт? Нажмите на его название.</small></p><div id="res" class="weigh">${result()}</div><h3 class="np">Добавить продукт</h3><div class="row np"><label><small>Продукт</small><select id="ap">${S.products.map(p=>`<option value="${p.id}">${esc(p.n)}, ${unit(p)}</option>`).join('')}</select></label>${field('Количество на этот вес','','id="aq"')}${btn('addC','Добавить','','p')}</div><p class="np"><small>Нет нужного продукта? <a href="#products" style="color:inherit">Создайте его в разделе «Цены»</a>.</small></p><div class="row np">${btn('hist','Сохранить расчёт','','p')}${btn('toShop','В список покупок')}${btn('edit','Добавить или убрать продукты',cur.id)}</div><h3>Приготовление</h3><p style="white-space:pre-line">${esc(c.steps)}</p><small>Чтобы напечатать или сохранить в PDF, используйте меню артефакта: Export → PDF.</small>`},
+cost(){const c=C(cur.id);return`<h1>Себестоимость и прибыль</h1><div class="row">${pick()}${field('Вес, кг',cur.w,'id="w"')}</div><p><small>Расходы указываются в сумах на весь торт и сохраняются в рецепте.</small></p><div class="row">${EX.map(n=>field(n,c.extra[n]||0,`data-ex="${n}"`)).join('')}${field('Наценка, %',c.markup,'id="mk"')}</div><div id="res">${result()}</div>`},
+products(){return`<h1>Мои продукты</h1><div class="row">${field('Название','','id="pn"','text')}<label><small>Цена за</small><select id="pu"><option>кг<option>л<option>шт</select></label>${field('Цена, сум','','id="pp"')}${btn('addP','Добавить','','p')}</div>${S.products.map(p=>`<div class="row c"><label><small>Продукт, цена за ${p.u}</small><input data-pn="${p.id}" value="${esc(p.n)}"></label>${field('Цена, сум',p.p,`data-pp="${p.id}"`)}${btn('delP','Удалить',p.id)}${p.log.length?`<details><summary>История цен</summary>${p.log.map(l=>l[0]+': '+money(l[1])).join('<br>')}</details>`:''}</div>`).join('')}`},
+shop(){const l=shop();return`<h1>Список покупок</h1><p><small>Укажите вес нужных тортов. Одинаковые продукты суммируются, штуки округляются вверх.</small></p>${S.cakes.map(c=>`<div class="row">${field(esc(c.n)+', кг',S.shop[c.id]||'',`data-sh="${c.id}"`)}</div>`).join('')}${table(['Продукт','Кол-во','Ед.','Сумма'],l.map(r=>[esc(r[0]),num(r[1]),r[2],money(r[3])]))}<p class="big">Итого: ${money(l.reduce((s,r)=>s+r[3],0))}</p>${btn('csv','Скопировать для Excel','','p')}<textarea id="out" rows="4" hidden></textarea>`},
+set(){return`<h1>Настройки</h1><p>Данные хранятся только в этом браузере. Скопируйте текст копии и сохраните в надёжном месте; для восстановления вставьте его сюда.</p><textarea id="bk" rows="6">${esc(JSON.stringify(S))}</textarea><div class="row">${btn('restore','Восстановить из текста')}</div>`}};
+function form(){const c=edit;return`<h1>Рецепт</h1><div class="row">${field('Название',c.n,'data-f="n"','text')}${field('Категория',c.cat,'data-f="cat"','text')}${field('Базовый вес, кг',c.w,'data-f="w"')}</div>${field('Описание',c.d,'data-f="d"','text')}<label><small>Фото (до 500 КБ)</small><input type="file" accept="image/*" id="img"></label><h3>Ингредиенты (г, мл или шт)</h3>${c.items.map((it,i)=>`<div class="row"><label><select data-ip="${i}">${S.products.map(p=>`<option value="${p.id}" ${p.id==it[0]?'selected':''}>${esc(p.n)}, ${unit(p)}</option>`).join('')}</select></label>${field('Количество',it[1],`data-iq="${i}"`)}${btn('rmI','✕',i)}</div>`).join('')}${btn('addI','Добавить ингредиент')}<h3>Инструкция</h3><textarea data-f="steps" rows="5">${esc(c.steps)}</textarea><div class="row">${btn('ok','Сохранить рецепт','','p')}${btn('cancel','Отмена')}</div>`}
+const NAV={cakes:'Торты',home:'Главная',calc:'Расчёт',products:'Цены',shop:'Покупки',cost:'Доход'},ICO={home:'🏠',cakes:'🎂',calc:'⚖️',products:'🧈',shop:'🛒',cost:'💰',set:'⚙️'};
+const page=()=>NAV[location.hash.slice(1)]?location.hash.slice(1):'cakes';
+function render(){$('#nav').innerHTML=Object.entries(NAV).map(([k,v])=>`<a href="#${k}" class="${k==page()?'on':''}"><i aria-hidden="true">${ICO[k]}</i>${v}</a>`).join('');$('#app').innerHTML=(note?`<p class="c" role="alert">${note}</p>`:'')+V[page()]()}
+let goT=setTimeout(()=>$('#app').classList.remove('go'),1200);
+addEventListener('hashchange',()=>{note='';armed='';clearTimeout(goT);$('#app').classList.add('go');render();goT=setTimeout(()=>$('#app').classList.remove('go'),1200)});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-a=hist],[data-a=toShop],[data-a=addC],[data-a=ok],[data-a=fav]')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+for(let i=0;i<14;i++){const s=document.createElement('span'),a=i/14*6.28;s.textContent=['🍓','✨','🍫','🍒'][i%4];s.style.cssText=`position:fixed;left:${e.clientX}px;top:${e.clientY}px;pointer-events:none;z-index:20`;document.body.append(s);
+s.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*90}px,${Math.sin(a)*90+40}px) rotate(200deg)`,opacity:0}],{duration:800,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>s.remove()}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,id}=b.dataset;note='';
+if((a=='del'||a=='delP'||a=='rmC')&&armed!=a+id){armed=a+id;return render()}armed='';
+if(a=='open'){cur.id=id;return location.hash='calc'}
+if(a=='fav')C(id).fav=!C(id).fav;
+if(a=='kg')cur.w=+id;
+if(a=='rmC'){const c=C(cur.id);if(c.items.length<2)note='В рецепте должен остаться хотя бы один продукт.';else c.items.splice(+id,1)}
+if(a=='addC'){const c=C(cur.id),p=$('#ap').value,v=+$('#aq').value;if(!(v>0)||!(cur.w>0))return alertBox('Введите вес торта и количество больше нуля.');if(c.items.some(i=>i[0]==p))return alertBox('Этот продукт уже есть. Измените его число в таблице.');c.items.push([p,v*c.w/cur.w]);note='Продукт добавлен.'}
+if(a=='step')cur.w=Math.max(.5,+(cur.w+ +id).toFixed(2));
+if(a=='new')edit={id:'',n:'',e:'🎂',cat:'Свои',d:'',w:1,img:'',fav:false,steps:'',extra:{},markup:50,items:[[S.products[0]?.id,100]]};
+if(a=='edit'){edit=structuredClone(C(id));if(page()!='cakes'){location.hash='cakes';return}}
+if(a=='copy')S.cakes.push({...structuredClone(C(id)),id:uid(),n:C(id).n+' (копия)'});
+if(a=='del'){if(S.cakes.length<2)note='Нельзя удалить единственный рецепт.';else{S.cakes=S.cakes.filter(c=>c.id!=id);delete S.shop[id];cur.id=S.cakes[0].id}}
+if(a=='addI')edit.items.push([S.products[0]?.id,0]);
+if(a=='rmI')edit.items.splice(id,1);
+if(a=='cancel')edit=null;
+if(a=='ok'){if(!edit.n.trim()||!(edit.w>0)||!edit.items.length||edit.items.some(i=>!P(i[0])||!(i[1]>0)))note='Заполните название, вес и количество каждого ингредиента (больше нуля).';else{if(edit.id)S.cakes[S.cakes.findIndex(c=>c.id==edit.id)]=edit;else S.cakes.push({...edit,id:uid()});edit=null}}
+if(a=='hist'){if(cur.w>0){S.history.unshift({date:new Date().toLocaleDateString('ru-RU'),n:C(cur.id).n,w:cur.w,t:calc(C(cur.id),cur.w).total});note='Расчёт сохранён.'}}
+if(a=='toShop'&&cur.w>0){S.shop[cur.id]=cur.w;note='Добавлено в список покупок.'}
+if(a=='addP'){const n=$('#pn').value.trim(),p=+$('#pp').value;if(!n||!(p>0))return alertBox('Введите название и цену больше нуля.');S.products.push({id:uid(),n,u:$('#pu').value,p,log:[]})}
+if(a=='delP'){if(S.cakes.some(c=>c.items.some(i=>i[0]==id)))note='Продукт используется в рецептах. Сначала уберите его из них.';else S.products=S.products.filter(p=>p.id!=id)}
+if(a=='csv'){const t=[['Продукт','Количество','Ед.','Сумма'],...shop()].map(r=>r.join('\t').replace(/\./g,',')).join('\n'),o=$('#out');o.hidden=false;o.value=t;o.select();navigator.clipboard?.writeText(t).catch(()=>{});return}
+if(a=='restore'){try{const d=JSON.parse($('#bk').value);if(!d.cakes?.length||!d.products||!d.history||!d.shop)throw 0;S=d;cur.id=S.cakes[0].id;note='Данные восстановлены.'}catch(x){note='Это не похоже на резервную копию.'}}
+save();render()});
+document.addEventListener('click',e=>{const tr=e.target.closest('.weigh tr');if(tr&&tr.rowIndex&&!e.target.closest('input,button'))tr.classList.toggle('done')});
+function alertBox(t){note=t;render();scrollTo(0,0)}
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset,v=Math.max(0,+t.value||0);
+if(t.id=='w'){cur.w=v;$('#res').innerHTML=result()}
+if(t.id=='mk'||d.ex){const c=C(cur.id);d.ex?c.extra[d.ex]=v:c.markup=v;save();$('#res').innerHTML=result()}
+if(d.f)edit[d.f]=d.f=='w'?v:t.value;
+if(d.iq)edit.items[d.iq][1]=v;
+if(d.ip)edit.items[d.ip][0]=t.value});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+if(d.am){const c=C(cur.id),v=+t.value;if(v>0){c.items[d.am][1]=v*c.w/cur.w;save()}$('#res').innerHTML=result()}
+if(t.id=='sel'){cur.id=t.value;render()}
+if(t.id=='q'){q=t.value;render()}
+if(t.id=='cat'){cat=t.value;render()}
+if(d.pp){const p=P(d.pp),v=+t.value;if(v>0&&v!=p.p){p.log.unshift([new Date().toLocaleDateString('ru-RU'),p.p]);p.p=v;save()}render()}
+if(d.pn){if(t.value.trim())P(d.pn).n=t.value.trim();save();render()}
+if(d.sh){S.shop[d.sh]=Math.max(0,+t.value||0);save();render()}
+if(t.id=='img'){const f=t.files[0];if(!f)return;if(f.size>5e5){t.value='';t.previousElementSibling.textContent='Файл больше 500 КБ, выберите меньше';return}const r=new FileReader();r.onload=()=>edit.img=r.result;r.readAsDataURL(f)}});
+render();
+</script></body></html>
